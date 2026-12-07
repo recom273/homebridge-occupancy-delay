@@ -1,7 +1,7 @@
 {
   "pluginAlias": "OccupancyDelay",
   "pluginType": "accessory",
-  "singular": true,
+  "singular": false,
   "strictValidation": false,
   "schema": {
     "type": "object",

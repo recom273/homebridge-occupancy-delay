@@ -87,7 +87,7 @@ module.exports = function (homebridge) {
   Characteristic.TimeoutDelay = TimeoutDelay;
 
   homebridge.registerAccessory(
-    'homebridge-occupancy-delay',
+    'homebridge-occupancy-delay-v2',
     'OccupancyDelay',
     OccupancyDelay,
   );

@@ -188,6 +188,42 @@ console.log('\n[11] overrideSwitch omitted -> services =', acc2.getServices().le
 assert.strictEqual(acc2.getServices().length, 3, 'no override service when not enabled');
 assert.strictEqual(acc2.overrideService, null, 'overrideService null when disabled');
 
+// ---------------------------------------------------------------------------
+// 8. Multiple instances coexist (config.schema.json singular: false)
+// ---------------------------------------------------------------------------
+const accA = new ctor(log, { name: 'Bathroom', delay: 5, slaveCount: 1, overrideSwitch: true });
+const accB = new ctor(log, { name: 'Hallway', delay: 5, slaveCount: 1, overrideSwitch: true });
+console.log('\n[12] two instances -> services =', accA.getServices().length, '/', accB.getServices().length);
+assert.notStrictEqual(accA.occupancyService, accB.occupancyService, 'each instance has its own occupancy service');
+assert.notStrictEqual(accA.occupancyService.displayName, accB.occupancyService.displayName, 'occupancy services are named per instance');
+assert.strictEqual(accA.occupancyService.displayName, 'Bathroom', 'instance A keeps its own name');
+assert.strictEqual(accB.occupancyService.displayName, 'Hallway', 'instance B keeps its own name');
+
+const occA = accA.occupancyService.getCharacteristic(hap.Characteristic.OccupancyDetected);
+const occB = accB.occupancyService.getCharacteristic(hap.Characteristic.OccupancyDetected);
+const slaveA = (i) => accA.switchServices[i].getCharacteristic(hap.Characteristic.On);
+const slaveB = (i) => accB.switchServices[i].getCharacteristic(hap.Characteristic.On);
+slaveA(0).updateValue(true);
+await settle();
+console.log('[13] A slave ON -> A occupied =', occA.value, '| B occupied =', occB.value);
+assert.strictEqual(occA.value, DETECTED, 'instance A becomes occupied');
+assert.strictEqual(occB.value, NOT_DETECTED, 'instance B is unaffected by instance A');
+
+// B must be independently controllable.
+slaveB(0).updateValue(true);
+await settle();
+console.log('[14] B slave ON -> A occupied =', occA.value, '| B occupied =', occB.value);
+assert.strictEqual(occB.value, DETECTED, 'instance B becomes occupied independently');
+assert.strictEqual(occA.value, DETECTED, 'instance A stays occupied');
+
+// B's override must not drive A's slaves.
+accB.overrideService.getCharacteristic(hap.Characteristic.On).updateValue(true);
+await settle();
+const bSlaves = accB.switchServices.map((s) => s.getCharacteristic(hap.Characteristic.On).value);
+console.log('[15] B override ON -> B slaves =', bSlaves, '| A slave =', slaveA(0).value);
+assert.deepStrictEqual(bSlaves, [true], "B's override drives B's own slaves");
+assert.strictEqual(slaveA(0).value, true, "B's override does not touch A's slaves");
+
 console.log('\nALL ASSERTIONS PASSED');
 process.exit(0);
 }
