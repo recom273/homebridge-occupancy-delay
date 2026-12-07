@@ -140,6 +140,10 @@ class OccupancyDelay {
     this._override_on = false;
     this.overrideService = null;
 
+    /* True while the override is writing to the slave switches, so their
+     * change handlers can ignore those writes. */
+    this._forcing = false;
+
     this.switchServices = [];
     this.occupancyService = new Service.OccupancySensor(this.name);
 
@@ -211,6 +215,14 @@ class OccupancyDelay {
   _forceSlaves(on) {
     this.log('Forcing slave switches ' + (on ? 'ON (occupied)' : 'OFF (open)'));
 
+    /*
+     * Writing to a slave Switch fires that slave's own change handler, which
+     * would call checkOccupancy() once per slave. Suppress those calls while
+     * we are driving the slaves ourselves, otherwise a single override toggle
+     * triggers the occupancy check several times over.
+     */
+    this._forcing = true;
+
     for (let i = 0, c = this.slaveCount; i < c; i += 1) {
       const onCharacteristic = this.switchServices[i].getCharacteristic(
         Characteristic.On,
@@ -220,6 +232,8 @@ class OccupancyDelay {
         onCharacteristic.updateValue(on);
       }
     }
+
+    this._forcing = false;
 
     if (on) {
       /* Confirm occupancy and cancel any running countdown. */
@@ -404,6 +418,14 @@ class OccupancyDelay {
     sw = new Service.Switch(displayName, name);
     sw.setCharacteristic(Characteristic.On, false);
     sw.getCharacteristic(Characteristic.On).on('change', (event) => {
+      /* Writes made by the override itself must not trigger the occupancy
+       * check; the override already handles it once, after all slaves have
+       * been updated. */
+      if (this._forcing) {
+        this.log('Slave switch changed by the override, ignoring');
+        return;
+      }
+
       /* While the override is engaged it owns the slave switches: any attempt
        * to turn them off (from the Home app or another automation) is undone
        * so the slaves stay in the occupied state until the override is

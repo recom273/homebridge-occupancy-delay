@@ -1,0 +1,2 @@
+{ "name": "hbod-test-v1", "version": "1.0.0", "private": true,
+  "dependencies": { "homebridge": "1.8.4", "hap-nodejs": "0.9.0" } }
