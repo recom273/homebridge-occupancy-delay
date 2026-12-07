@@ -1,5 +1,5 @@
 {
-  "name": "homebridge-occupancy-delay",
+  "name": "homebridge-occupancy-delay-v2",
   "version": "1.1.2",
   "description": "Occupancy sensor linked to one or more switches, with a built-in not-unoccupied delay and an optional override switch for Homebridge. Fork with Homebridge v2.x / HAP-NodeJS v2 support.",
   "main": "index.js",
@@ -9,7 +9,9 @@
     "occupancy",
     "motion sensor",
     "timer",
-    "delay"
+    "delay",
+    "override",
+    "homebridge-v2"
   ],
   "repository": {
     "type": "git",

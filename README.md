@@ -1,9 +1,11 @@
 # "Occupancy Delay" Plugin
 
+> Fork of [`archanglmr/homebridge-occupancy-delay`](https://github.com/archanglmr/homebridge-occupancy-delay) with Homebridge v2 support, an override switch, and a config UI form.
+
 
 ## How to install
 
- ```sudo npm install -g homebridge-occupancy-delay```
+ ```sudo npm install -g homebridge-occupancy-delay-v2```
  
 ## Example config.json:
 
@@ -13,12 +15,55 @@
           "accessory": "OccupancyDelay",
           "name": "OccupancyDelay",
           "delay": 5,
-          "slaveCount": 1
+          "slaveCount": 1,
+          "overrideSwitch": true
         }   
     ]
 ```
 
 Note, "delay" is in seconds.
+
+## Configuration options
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `name` | string | `OccupancyDelay` | Name of the sensor and its switches |
+| `delay` | number | `5` | Seconds the sensor stays Occupied after all switches are off |
+| `slaveCount` | number | `1` | How many switches control the sensor |
+| `overrideSwitch` | boolean | `false` | Adds an extra Override switch (see below) |
+
+Homebridge v2's config UI renders these as a form, so you do not need to
+edit `config.json` by hand.
+
+## The Override switch
+
+When `overrideSwitch` is enabled the plugin adds a third switch, named
+`<name> Override`.
+
+- **Override ON** - every slave switch is forced ON (occupied) and the
+  occupancy sensor is confirmed Occupied. The slaves are *held* in that
+  state: if something else tries to turn one off it is immediately put back.
+- **Override OFF** - every slave switch is forced OFF (open). The normal
+  delay logic then applies, so the sensor stays Occupied for `delay`
+  seconds and only then goes Un-occupied.
+
+This is useful for a wall switch outside a room: flipping it on keeps the
+light on regardless of motion, and flipping it off starts the countdown.
+
+## Differences from the original plugin
+
+This is a fork of [`archanglmr/homebridge-occupancy-delay`](https://github.com/archanglmr/homebridge-occupancy-delay).
+The original is GPL-3.0 and unmaintained; it does not load on Homebridge v2
+because HAP-NodeJS v2 turned `Characteristic` into an ES class.
+
+Changes in this fork:
+
+- **Homebridge v2.x / HAP-NodeJS v2 support**, while still working on v1.x.
+- **Override switch** (`overrideSwitch`), as described above.
+- **`config.schema.json`**, so the Homebridge v2 config UI renders a proper
+  form instead of raw JSON.
+
+Original copyright and licence are retained: see `LICENSE`.
 
 ## What problem will this solve?
 
