@@ -1,0 +1,40 @@
+{
+  "pluginAlias": "OccupancyDelay",
+  "pluginType": "accessory",
+  "singular": true,
+  "strictValidation": false,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "OccupancyDelay",
+        "required": true,
+        "description": "The name of this Occupancy Sensor and its slave switches. If there are more than one slave they will become \"name 1\", \"name 2\", etc."
+      },
+      "delay": {
+        "title": "Delay (seconds)",
+        "type": "number",
+        "default": 5,
+        "minimum": 0,
+        "maximum": 3600,
+        "description": "How long the sensor stays Occupied after all switches are turned off. Set to 0 for no delay."
+      },
+      "slaveCount": {
+        "title": "Number of slave switches",
+        "type": "number",
+        "default": 1,
+        "minimum": 1,
+        "maximum": 20,
+        "description": "How many switches control this occupancy sensor. With more than one, the sensor is Occupied while any of them is on."
+      },
+      "overrideSwitch": {
+        "title": "Add an Override switch",
+        "type": "boolean",
+        "default": false,
+        "description": "Adds an extra switch that confirms occupancy and takes control from the slave switches until it is switched off again."
+      }
+    }
+  }
+}
